@@ -22,6 +22,7 @@ import org.team100.lib.motor.MotorPhase;
 import org.team100.lib.motor.NeutralMode100;
 import org.team100.lib.motor.ctre.KrakenX44Motor;
 import org.team100.lib.motor.ctre.Talon6Motor;
+import org.team100.lib.motor.ctre.Falcon500Motor;
 import org.team100.lib.profile.r1.AccelLimitedVelocityProfileR1;
 import org.team100.lib.profile.r1.VelocityProfileR1;
 import org.team100.lib.reference.r1.VelocityProfileReferenceR1;
@@ -37,19 +38,23 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
  * package after creating
  * this project, you must also update the Main.java file in the project.
  */
-public class Robot extends TimedRobot100 {
+public class Robot extends TimedRobot {
   private static final String kDefaultAuto = "Default";
   private static final String kCustomAuto = "My Auto";
   private String m_autoSelected;
   private final RobotLog m_robotLog;
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   boolean MOTOR = true;
-
+Falcon500Motor motor;
+double m_setDutyCycle = 0;
   /**
    * This function is run when the robot is first started up and should be used
    * for any
    * initialization code.
    */
+
+
+
   public Robot() {
 
     m_chooser.setDefaultOption("Default Auto", kDefaultAuto);
@@ -60,9 +65,12 @@ public class Robot extends TimedRobot100 {
 
     m_robotLog = new RobotLog(log);
 
-    KrakenX44Motor motor = new KrakenX44Motor(log.name("motor"), m_robotLog.totalCurrentLog(), new CanId(2), NeutralMode100.COAST, 
+   motor = new Falcon500Motor(log.name("motor"), m_robotLog.totalCurrentLog(), new CanId(36), NeutralMode100.COAST, 
     MotorPhase.FORWARD, new CurrentLimit(10,10), new Friction(0, 0, 0, 0), PIDConstants.zero());
 
+    motor.encoder();
+
+    
   }
 
 
@@ -92,6 +100,11 @@ public class Robot extends TimedRobot100 {
     // the scheduler is responsible for running commands in a specific order
     // Poll for logs after all the actuation is done
     LogPoller.log();
+
+    if (m_setDutyCycle < 0.3) {
+    m_setDutyCycle += 0.01;}
+   motor.setDutyCycle(m_setDutyCycle);
+ 
   }
 
   /**
