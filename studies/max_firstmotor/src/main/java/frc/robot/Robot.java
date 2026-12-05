@@ -12,24 +12,29 @@ import org.team100.lib.coherence.Takt;
 import org.team100.lib.config.CurrentLimit;
 import org.team100.lib.config.Friction;
 import org.team100.lib.config.PIDConstants;
-import org.team100.lib.dynamics.p.PDynamics;
+//import org.team100.lib.dynamics.p.PDynamics;
+import org.team100.lib.hid.DriverXboxControl;
+//import org.team100.lib.logging.Level;
 import org.team100.lib.logging.LogPoller;
 import org.team100.lib.logging.LoggerFactory;
 import org.team100.lib.logging.Logging;
 import org.team100.lib.logging.RobotLog;
-import org.team100.lib.logging.TotalCurrentLog;
+//import org.team100.lib.logging.TotalCurrentLog;
 import org.team100.lib.motor.MotorPhase;
 import org.team100.lib.motor.NeutralMode100;
-import org.team100.lib.motor.ctre.KrakenX44Motor;
-import org.team100.lib.motor.ctre.Talon6Motor;
+//import org.team100.lib.motor.ctre.KrakenX44Motor;
+//import org.team100.lib.motor.ctre.Talon6Motor;
 import org.team100.lib.motor.ctre.Falcon500Motor;
-import org.team100.lib.profile.r1.AccelLimitedVelocityProfileR1;
-import org.team100.lib.profile.r1.VelocityProfileR1;
-import org.team100.lib.reference.r1.VelocityProfileReferenceR1;
-import org.team100.lib.reference.r1.VelocityReferenceR1;
+//import org.team100.lib.profile.r1.AccelLimitedVelocityProfileR1;
+//import org.team100.lib.profile.r1.VelocityProfileR1;
+//import org.team100.lib.reference.r1.VelocityProfileReferenceR1;
+//import org.team100.lib.reference.r1.VelocityReferenceR1;
 import org.team100.lib.util.CanId;
-
+//import edu.wpi.first.math.filter.LinearFilter;
+//import edu.wpi.first.math.geometry.Rotation2d;
+//import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+
 
 /**
  * The methods in this class are called automatically corresponding to each
@@ -47,6 +52,8 @@ public class Robot extends TimedRobot {
   boolean MOTOR = true;
 Falcon500Motor motor;
 double m_setDutyCycle = 0;
+
+DriverXboxControl contrl;
   /**
    * This function is run when the robot is first started up and should be used
    * for any
@@ -70,7 +77,7 @@ double m_setDutyCycle = 0;
 
     motor.encoder();
 
-    
+   contrl = new DriverXboxControl(log, 0);
   }
 
 
@@ -102,9 +109,18 @@ double m_setDutyCycle = 0;
     LogPoller.log();
 
     if (m_setDutyCycle < 0.3) {
-    m_setDutyCycle += 0.01;}
-   motor.setDutyCycle(m_setDutyCycle);
- 
+    m_setDutyCycle += 0.05;}
+  
+   
+   double pos = contrl.leftX();
+   System.out.println(pos);
+  
+   if(-0.3 < pos && pos < 0.3){
+    motor.setDutyCycle(pos);}
+    if(-0.3 > pos){
+    motor.setDutyCycle(-0.3);}
+    if(pos > 0.3){
+    motor.setDutyCycle(0.3);}
   }
 
   /**
